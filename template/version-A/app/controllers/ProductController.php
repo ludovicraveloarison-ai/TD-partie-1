@@ -4,33 +4,36 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use Flight;
+use app\models\CategoryModel;
 use app\models\ProductModel;
 
 class ProductController
 {
     public function list(): void
     {
-        $category = Flight::request()->query->category ?? 'all';
-        $allowed = ['all', 'femmes', 'hommes', 'enfants'];
-        if (!in_array($category, $allowed, true)) {
-            $category = 'all';
-        }
+        $db = Flight::db();
+        $categoryModel = new CategoryModel($db);
+        $productModel = new ProductModel($db);
 
-        $model = new ProductModel();
-        $products = $model->findAll($category);
+        $rawCategory = Flight::request()->query->category ?? '';
+        $currentCategoryId = is_numeric($rawCategory) && (int) $rawCategory > 0
+            ? (int) $rawCategory
+            : null;
 
         Flight::renderPage('products', [
             'title' => 'HexaShop - Produits',
             'activePage' => 'products',
-            'currentCategory' => $category,
-            'products' => $products,
+            'currentCategoryId' => $currentCategoryId,
+            'categories' => $categoryModel->findAll(),
+            'products' => $productModel->findAll($currentCategoryId),
         ]);
     }
 
     public function show(string $id): void
     {
-        $model = new ProductModel();
-        $product = $model->findById((int) $id);
+        $db = Flight::db();
+        $productModel = new ProductModel($db);
+        $product = $productModel->findById((int) $id);
 
         if ($product === null) {
             Flight::notFound();
@@ -38,10 +41,10 @@ class ProductController
         }
 
         Flight::renderPage('single-product', [
-            'title' => 'HexaShop - ' . $product['name'],
+            'title' => 'HexaShop - ' . $product['nom'],
             'activePage' => 'products',
             'product' => $product,
-            'relatedProducts' => $model->findRelated($product['id'], 3),
+            'relatedProducts' => $productModel->findRelated((int) $product['id'], 3),
             'pageScript' => '/assets/js/product.js',
         ]);
     }

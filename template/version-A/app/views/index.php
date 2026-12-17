@@ -28,10 +28,9 @@
 
 <div class="category-strip">
     <div class="category-strip-inner">
-        <span>Femmes</span>
-        <span>Hommes</span>
-        <span>Enfants</span>
-        <span>Accessoires</span>
+        <?php foreach ($categories as $category): ?>
+            <span><?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+        <?php endforeach; ?>
     </div>
 </div>
 
@@ -41,85 +40,51 @@
         <p class="section-desc">Chaque univers a sa collection, ses coupes et ses nouveautés de la saison.</p>
     </div>
     <div class="universes-grid">
-        <a href="#femmes" class="universe-card">
-            <img src="/assets/images/women-01.jpg" alt="Femmes">
-            <span class="universe-meta">
-                <span class="universe-name">Femmes</span>
-                <span class="universe-num">01</span>
-            </span>
-        </a>
-        <a href="#hommes" class="universe-card universe-card--offset">
-            <img src="/assets/images/men-02.jpg" alt="Hommes">
-            <span class="universe-meta">
-                <span class="universe-name">Hommes</span>
-                <span class="universe-num">02</span>
-            </span>
-        </a>
-        <a href="#enfants" class="universe-card">
-            <img src="/assets/images/kid-01.jpg" alt="Enfants">
-            <span class="universe-meta">
-                <span class="universe-name">Enfants</span>
-                <span class="universe-num">03</span>
-            </span>
-        </a>
-        <a href="/products" class="universe-card universe-card--offset">
-            <img src="/assets/images/baner-right-image-04.jpg" alt="Accessoires">
-            <span class="universe-meta">
-                <span class="universe-name">Accessoires</span>
-                <span class="universe-num">04</span>
-            </span>
-        </a>
+        <?php foreach ($categories as $index => $category): ?>
+            <?php
+            $isOffset = ($index % 2) === 1;
+            $catId = (int) $category['id'];
+            $hasProducts = !empty($productsByCategory[$catId]);
+            $href = $hasProducts ? '#' . strtolower($category['nom']) : '/products';
+            ?>
+            <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
+                class="universe-card <?= $isOffset ? 'universe-card--offset' : '' ?>">
+                <img src="<?= htmlspecialchars($category['image'], ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                <span class="universe-meta">
+                    <span class="universe-name"><?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="universe-num"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span>
+                </span>
+            </a>
+        <?php endforeach; ?>
     </div>
 </section>
 
 <section id="nouveautes" class="new-arrivals">
     <h2 class="new-arrivals-title">Les nouveautés</h2>
 
-    <?php
-    $sections = [
-        [
-            'id' => 'femmes',
-            'title' => 'Femmes',
-            'subtitle' => 'Des détails soignés, du jour au soir.',
-            'link' => '/products?category=femmes',
-            'items' => $womenProducts ?? [],
-            'isLast' => false,
-        ],
-        [
-            'id' => 'hommes',
-            'title' => 'Hommes',
-            'subtitle' => 'Des basiques solides et quelques audaces.',
-            'link' => '/products?category=hommes',
-            'items' => $menProducts ?? [],
-            'isLast' => false,
-        ],
-        [
-            'id' => 'enfants',
-            'title' => 'Enfants',
-            'subtitle' => 'Confortable, résistant, prêt pour la récré.',
-            'link' => '/products?category=enfants',
-            'items' => $kidsProducts ?? [],
-            'isLast' => true,
-        ],
-    ];
-    ?>
-
-    <?php foreach ($sections as $section): ?>
-        <div id="<?= htmlspecialchars($section['id'], ENT_QUOTES, 'UTF-8') ?>"
-            class="category-row <?= $section['isLast'] ? 'category-row--last' : '' ?>">
+    <?php $totalFeatured = count($featuredCategories); ?>
+    <?php foreach ($featuredCategories as $idx => $category): ?>
+        <?php
+        $catId = (int) $category['id'];
+        $items = $productsByCategory[$catId] ?? [];
+        $isLast = ($idx === $totalFeatured - 1);
+        ?>
+        <div id="<?= htmlspecialchars(strtolower($category['nom']), ENT_QUOTES, 'UTF-8') ?>"
+            class="category-row <?= $isLast ? 'category-row--last' : '' ?>">
             <div class="category-intro">
-                <h3><?= htmlspecialchars($section['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                <p><?= htmlspecialchars($section['subtitle'], ENT_QUOTES, 'UTF-8') ?></p>
-                <a href="<?= htmlspecialchars($section['link'], ENT_QUOTES, 'UTF-8') ?>"
+                <h3><?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p><?= htmlspecialchars($category['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                <a href="/products?category=<?= $catId ?>"
                     class="link-underline link-underline--sm">Tout voir</a>
             </div>
-            <?php foreach ($section['items'] as $product): ?>
+            <?php foreach ($items as $product): ?>
                 <a href="/product/<?= (int) $product['id'] ?>" class="product-card-sm">
-                    <img src="<?= htmlspecialchars($product['image'], ENT_QUOTES, 'UTF-8') ?>"
-                        alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
+                    <img src="<?= htmlspecialchars($product['photo'], ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?>">
                     <span class="product-card-sm-meta">
-                        <span class="product-card-sm-name"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <span class="product-card-price">$<?= number_format((float) $product['price'], 2) ?></span>
+                        <span class="product-card-sm-name"><?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="product-card-price">$<?= number_format((float) $product['prix'], 2) ?></span>
                     </span>
                 </a>
             <?php endforeach; ?>

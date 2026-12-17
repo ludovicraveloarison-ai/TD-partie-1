@@ -5,10 +5,6 @@ return [
     'app_name' => 'HexaShop',
     'views_path' => __DIR__ . '/../views',
     'db' => [
-        'host' => 'localhost',
-        'name' => 'hexashop',
-        'user' => 'root',
-        'pass' => '',
-        'charset' => 'utf8mb4',
+        'sqlite_path' => __DIR__ . '/../database/siteweb.db',
     ],
 ];

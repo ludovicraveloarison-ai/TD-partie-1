@@ -1,11 +1,5 @@
 <?php
-$currentCategory = $currentCategory ?? 'all';
-$tabs = [
-    'all' => 'Tout',
-    'femmes' => 'Femmes',
-    'hommes' => 'Hommes',
-    'enfants' => 'Enfants',
-];
+$currentCategoryId = $currentCategoryId ?? null;
 ?>
 <section class="page-header">
     <div class="breadcrumb">
@@ -16,11 +10,17 @@ $tabs = [
         <p class="products-subtitle">Découvrez l'ensemble de nos pièces pour femmes, hommes et enfants.</p>
     </div>
     <div class="filter-tabs">
-        <?php foreach ($tabs as $key => $label): ?>
-            <?php $href = $key === 'all' ? '/products' : '/products?category=' . $key; ?>
-            <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
-                class="<?= $currentCategory === $key ? 'is-active' : '' ?>">
-                <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+        <a href="/products" class="<?= $currentCategoryId === null ? 'is-active' : '' ?>">Tout</a>
+        <?php foreach ($categories as $category): ?>
+            <?php
+            $catId = (int) $category['id'];
+            if ($catId > 3) {
+                continue;
+            }
+            ?>
+            <a href="/products?category=<?= $catId ?>"
+                class="<?= $currentCategoryId === $catId ? 'is-active' : '' ?>">
+                <?= htmlspecialchars($category['nom'], ENT_QUOTES, 'UTF-8') ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -32,11 +32,11 @@ $tabs = [
             <?php $isOffset = ($index % 3) === 1; ?>
             <a href="/product/<?= (int) $product['id'] ?>"
                 class="product-card <?= $isOffset ? 'product-card--offset' : '' ?>">
-                <img src="<?= htmlspecialchars($product['image'], ENT_QUOTES, 'UTF-8') ?>"
-                    alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
+                <img src="<?= htmlspecialchars($product['photo'], ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?>">
                 <span class="product-card-meta">
-                    <span class="product-card-name"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="product-card-price">$<?= number_format((float) $product['price'], 2) ?></span>
+                    <span class="product-card-name"><?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="product-card-price">$<?= number_format((float) $product['prix'], 2) ?></span>
                 </span>
             </a>
         <?php endforeach; ?>

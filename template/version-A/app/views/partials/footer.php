@@ -7,9 +7,9 @@
         </div>
         <div class="footer-col">
             <b class="footer-col-title">Boutique</b>
-            <a href="/products?category=femmes">Femmes</a>
-            <a href="/products?category=hommes">Hommes</a>
-            <a href="/products?category=enfants">Enfants</a>
+            <a href="/products?category=1">Femmes</a>
+            <a href="/products?category=2">Hommes</a>
+            <a href="/products?category=3">Enfants</a>
         </div>
         <div class="footer-col">
             <b class="footer-col-title">Liens utiles</b>

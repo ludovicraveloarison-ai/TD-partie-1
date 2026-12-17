@@ -6,23 +6,15 @@ $config = require __DIR__ . '/config.php';
 Flight::set('app.config', $config);
 Flight::set('flight.views.path', $config['views_path']);
 
-/*
- * Décommenter une fois la base de données créée :
- *
- * $db = $config['db'];
- * $dsn = sprintf(
- *     'mysql:host=%s;dbname=%s;charset=%s',
- *     $db['host'],
- *     $db['name'],
- *     $db['charset']
- * );
- * Flight::register('db', PDO::class, [
- *     $dsn,
- *     $db['user'],
- *     $db['pass'],
- *     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
- * ]);
- */
+Flight::register('db', PDO::class, [
+    'sqlite:' . $config['db']['sqlite_path'],
+    null,
+    null,
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ],
+]);
 
 /**
  * Helper de rendu avec layout commun (header + contenu de la vue + footer).

@@ -1,34 +1,26 @@
 <?php
-$gallery = $product['gallery'] ?? [$product['image']];
-$mainImage = $gallery[0];
-$thumbs = array_slice($gallery, 1, 2);
-$unitPrice = (float) $product['price'];
+$unitPrice = (float) $product['prix'];
+$categoryLabel = $product['categorie_nom'] ?? '';
 ?>
 <section class="product-detail">
     <div class="breadcrumb breadcrumb--detail">
         <a href="/">Accueil</a> &nbsp;/&nbsp;
         <a href="/products">Produits</a> &nbsp;/&nbsp;
-        <span class="breadcrumb-current"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
+        <span class="breadcrumb-current"><?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?></span>
     </div>
 
     <div class="product-layout">
         <div class="product-gallery">
-            <img src="<?= htmlspecialchars($mainImage, ENT_QUOTES, 'UTF-8') ?>"
-                alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>"
+            <img src="<?= htmlspecialchars($product['photo'], ENT_QUOTES, 'UTF-8') ?>"
+                alt="<?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?>"
                 class="product-gallery-main">
-            <?php if (!empty($thumbs)): ?>
-                <div class="product-gallery-thumbs">
-                    <?php foreach ($thumbs as $thumb): ?>
-                        <img src="<?= htmlspecialchars($thumb, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
         </div>
 
         <div class="product-info">
-            <span class="eyebrow"><?= htmlspecialchars($product['category_label'], ENT_QUOTES, 'UTF-8') ?></span>
-            <h1 class="product-title"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h1>
+            <?php if ($categoryLabel !== ''): ?>
+                <span class="eyebrow"><?= htmlspecialchars($categoryLabel, ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
+            <h1 class="product-title"><?= htmlspecialchars($product['nom'], ENT_QUOTES, 'UTF-8') ?></h1>
             <span class="product-price">$<?= number_format($unitPrice, 2) ?></span>
             <p class="product-desc"><?= htmlspecialchars($product['description'], ENT_QUOTES, 'UTF-8') ?></p>
 
@@ -61,11 +53,11 @@ $unitPrice = (float) $product['price'];
     <div class="related-grid">
         <?php foreach ($relatedProducts as $related): ?>
             <a href="/product/<?= (int) $related['id'] ?>" class="product-card">
-                <img src="<?= htmlspecialchars($related['image'], ENT_QUOTES, 'UTF-8') ?>"
-                    alt="<?= htmlspecialchars($related['name'], ENT_QUOTES, 'UTF-8') ?>">
+                <img src="<?= htmlspecialchars($related['photo'], ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars($related['nom'], ENT_QUOTES, 'UTF-8') ?>">
                 <span class="product-card-meta">
-                    <span class="related-card-name"><?= htmlspecialchars($related['name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="product-card-price">$<?= number_format((float) $related['price'], 2) ?></span>
+                    <span class="related-card-name"><?= htmlspecialchars($related['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="product-card-price">$<?= number_format((float) $related['prix'], 2) ?></span>
                 </span>
             </a>
         <?php endforeach; ?>
